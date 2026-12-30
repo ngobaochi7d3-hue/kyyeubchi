@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thiệp mời kỷ yếu</title>
+<meta name="claude:search" content="A pink graduation yearbook invitation in Vietnamese. A guest types their full name to open a personal card with the event time, place, map and calendar link.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+/* Bố cục: hai màn hình. Màn 1 là lời mời và ô nhập tên. Màn 2 là thiệp riêng, chỉ mở với tên có trong danh sách. Nền hồng ombre. */
+:root {
+  --bg: #ffc2dc;
+  --grad-top: #ffe6f0;
+  --grad-mid: #ffb8d6;
+  --grad-bot: #ff86b8;
+  --surface: #fff8fb;
+  --ink: #4a0f2b;
+  --ink-soft: #85305a;
+  --line: #f3b6d0;
+  --accent: #e5367f;
+  --accent-ink: #ffffff;
+  --hl: #ffffff;
+  --font-display: "Bricolage Grotesque", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #3a1030; --grad-top: #2a0c24; --grad-mid: #4a1440; --grad-bot: #7a2160;
+    --surface: #3a1230; --ink: #ffeaf3; --ink-soft: #f2b4d2; --line: #6b2a58;
+    --accent: #ff6aa8; --accent-ink: #3a0a22; --hl: #ff6aa8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #3a1030; --grad-top: #2a0c24; --grad-mid: #4a1440; --grad-bot: #7a2160;
+  --surface: #3a1230; --ink: #ffeaf3; --ink-soft: #f2b4d2; --line: #6b2a58;
+  --accent: #ff6aa8; --accent-ink: #3a0a22; --hl: #ff6aa8;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(170deg, var(--grad-top) 0%, var(--grad-mid) 50%, var(--grad-bot) 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  min-height: 100%;
+  padding-block: 32px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin-inline: auto; display: flex; flex-direction: column; gap: 28px; }
+.eyebrow {
+  font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft); margin: 0 0 12px;
+}
+h1 {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(2.3rem, 9vw, 3.5rem);
+  line-height: 1.04; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance;
+}
+h1 mark {
+  background: linear-gradient(transparent 58%, var(--hl) 58% 92%, transparent 92%);
+  color: inherit; padding: 0 .08em;
+}
+.cls { font-weight: 600; margin: 0 0 14px; color: var(--ink); }
+.lead { color: var(--ink-soft); margin: 0; max-width: 52ch; }
+
+form { display: flex; flex-direction: column; gap: 10px; }
+label { font-weight: 600; font-size: 15px; }
+.row { display: flex; flex-direction: column; gap: 12px; }
+input[type="text"] {
+  width: 100%; min-width: 0; text-align: center; font: inherit; color: var(--ink);
+  background: var(--surface); border: 2px solid var(--ink); border-radius: 12px;
+  padding: 14px 16px;
+}
+input[type="text"]::placeholder { color: var(--ink-soft); opacity: .7; }
+button {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 12px; border: 2px solid transparent;
+  padding: 14px 22px; transition: transform .15s ease, filter .15s ease;
+}
+button:active { transform: translateY(1px); }
+.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--ink); }
+.primary:hover { filter: brightness(1.06); }
+.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.ghost:hover { background: var(--surface); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.error { color: #9b1239; font-size: 14px; min-height: 1.2em; margin: 0; font-weight: 500; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .error { color: #ffb0c8; } }
+:root[data-theme="dark"] .error { color: #ffb0c8; }
+
+/* Hoa rơi nằm sau nội dung, không chặn thao tác */
+#petals { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+main.wrap { position: relative; z-index: 1; }
+/* Màn hình thiệp là một trang riêng, nội dung nằm giữa màn hình */
+body.on-card main.wrap { min-height: calc(100vh - 88px); justify-content: center; }
+
+/* Màn hình nhập tên: căn giữa, đối xứng */
+#viewHome { text-align: center; }
+#viewHome .lead { margin-inline: auto; }
+#viewHome form { width: 100%; max-width: 420px; margin-inline: auto; }
+#viewHome .primary { align-self: center; min-width: 200px; }
+
+/* Màn hình thiệp */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.card-head .eyebrow { margin: 0; }
+.back { padding: 8px 14px; font-size: 14px; }
+.ticket {
+  background: var(--surface); border: 2px solid var(--ink);
+  border-radius: 20px; overflow: hidden; box-shadow: 6px 6px 0 var(--ink);
+  animation: rise .45s ease both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.ticket-top { padding: 24px 24px 18px; text-align: center; }
+.guest {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.7rem, 6.5vw, 2.4rem);
+  line-height: 1.15; letter-spacing: -.01em; margin: 0 0 8px; overflow-wrap: anywhere;
+}
+.chung { margin: 0; font-size: 1.1rem; font-weight: 500; }
+.msg-gap { height: 1.6em; }
+.msg { margin: 0; min-height: 1.6em; white-space: pre-line; color: var(--ink); overflow-wrap: anywhere; font-weight: 500; }
+.perf { border-top: 2px dashed var(--line); margin: 6px 24px 0; }
+.details { padding: 20px 24px 8px; display: grid; gap: 18px; margin: 0; }
+.item { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+.item dt {
+  font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+}
+.item dd { margin: 0; font-weight: 500; }
+.item dd strong { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; display: block; overflow-wrap: anywhere; }
+.item dd span { display: block; color: var(--ink-soft); font-size: 14px; }
+.count {
+  margin: 18px 24px 0; padding: 12px 14px; border-radius: 12px; background: var(--accent); color: var(--accent-ink);
+  font-weight: 600; font-size: 15px;
+}
+.actions { display: flex; gap: 10px; flex-wrap: wrap; padding: 18px 24px 24px; }
+.actions a, .actions button { text-decoration: none; text-align: center; font-size: 15px; padding: 12px 18px; }
+.actions a { display: inline-block; background: var(--ink); color: var(--surface); border: 2px solid var(--ink); border-radius: 12px; font-weight: 600; }
+.cal-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; padding: 12px 18px; flex: 1 1 100%; }
+.actions > a, .actions > button:not(.cal-btn) { flex: 1 1 140px; }
+.cal-panel {
+  margin: 0 24px 24px; padding: 14px; border: 2px dashed var(--line); border-radius: 16px;
+  display: flex; flex-direction: column; gap: 10px; text-align: center;
+}
+.cal-hint { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.cal-hint:empty { display: none; }
+.cal-opt {
+  display: block; width: 100%; font: inherit; font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer;
+  color: var(--ink); background: var(--surface); border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px;
+}
+.cal-opt:hover { background: var(--hl); }
+.foot { color: var(--ink-soft); font-size: 13px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .ticket { animation: none; } button { transition: none; } }
+@media (max-width: 420px) { .item { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+</head>
+<body>
+
+<canvas id="petals" aria-hidden="true"></canvas>
+<main class="wrap">
+  <!-- Màn hình 1: nhập tên -->
+  <section id="viewHome" class="wrap" style="gap:28px">
+    <header>
+      <p class="eyebrow">Thư mời kỷ yếu</p>
+      <h1 id="headline"></h1>
+      <p class="cls" id="cls"></p>
+      <p class="lead">Hãy nhập tên của bạn để mở thiệp.</p>
+    </header>
+
+    <form id="nameForm" novalidate autocomplete="off">
+      <label for="guestName">Họ và tên của bạn</label>
+      <div class="row">
+        <input type="text" id="guestName" name="guestName" placeholder="Nhập đầy đủ họ và tên" maxlength="60" enterkeyhint="go">
+        <button type="submit" class="primary" id="submitBtn">Mở thiệp</button>
+      </div>
+      <p class="error" id="err" role="alert"></p>
+    </form>
+
+    <p class="foot" id="foot"></p>
+  </section>
+
+  <!-- Màn hình 2: thiệp mời -->
+  <section id="viewCard" class="wrap" hidden></section>
+</main>
+
+<script>
+/* ===== THÔNG TIN BUỔI LỄ ===== */
+var EVENT = {
+  host: "Ngô Bảo Chi",
+  grade: "12 Địa",
+  school: "THPT Chuyên Trần Phú",
+  date: "2027-01-03",            // năm-tháng-ngày
+  timeStart: "10h40",
+  timeEnd: "11h30",
+  venue: "THPT Chuyên Trần Phú",
+  address: "Số 10A Lê Hồng Phong, Phường Hải An, Hải Phòng",
+  phone: "0913 021 006"
+};
+
+/* ===== DANH SÁCH KHÁCH MỜI VÀ LỜI NHẮN RIÊNG =====
+   Chỉ những tên có trong danh sách này mới mở được thiệp.
+   Người nhập viết hoa, viết thường hay bỏ dấu đều được.
+   Muốn thêm người: thêm một dòng { name: "Họ và tên", msg: "Lời nhắn" }, */
+var GUESTS = [
+  { name: "Nguyễn Nam Khánh", msg: "Nhớ đi kỉ yếu cho toi vui nhé, không cần quà cáp gì cũng được" },
+  { name: "Nguyễn Ngọc Hải", msg: "Nhớ đi kỉ yếu cho toi vui nhé, không cần quà cáp gì cũng được" },
+  { name: "Trần Vũ Quang Minh", msg: "Người bạn cấp 2 duy nhất tôi mời lơi ( đừng đi tay không nhé)" },
+  { name: "Đỗ Ngọc Khánh Linh", msg: "Toi quý bà lắm đó" },
+  { name: "Bùi Hữu Nhân", msg: "Kid đến kỉ yếu nhớ mang quà cho t😏" },
+  { name: "Đào Thị Huyền Trang", msg: "Chàng đao nhớ đi kỉ toi đừng có mà quên" },
+  { name: "Vũ Đức Huy", msg: "Nhớ đi kỉ yếu cho toi vui nhé, người bạn cấp hai duy nhất toi mời lơi:))))" },
+  { name: "Trần Thuỳ Anh", msg: "Toi quý bà Tank lắm đó hjhj nhớ kỉ cho toi bó hoa toi sĩ với mọi ngườiiiiii💕💖" },
+  { name: "Trần Thị Khánh Thy", msg: "Chắc kỉ yếu tao sẽ là lần tiếp theo tao với m gặp nhau, nhớ đi nha bro:)))" },
+  { name: "Ngô Huy Thành", msg: "Em cảm ơn Thầy đã dạy dỗ và chỉ bảo để em có được ngày hôm nay ạ. Em mong Thầy có mặt trong lễ kỉ yếu để Thầy trò mình cùng lưu giữ những tấm ảnh đẹp nhất!" },
+  { name: "Trần Viết Nam Dương", msg: "Rảnh thì đi kỉ yếu dì nha" },
+  { name: "Bùi Thị Kim", greet: "bác Kim", invite: "Cháu mời bác đến chung vui kỷ yếu của cháu ạ!", msg: "Bác rảnh thì ghé chơi với cháu nha. Có bác đến là cháu vui lắm đó ạ!" },
+  { name: "Ngô Nam Phong", msg: "Đi kỉ yếu Chi. Đây là mệnh lệnh" },
+  { name: "Bùi Thị Cúc", greet: "mẹ", invite: "Con mời ba mẹ tới chung vui kỉ yếu!" },
+  { name: "Ngô Văn Quang", greet: "ba", invite: "Con mời ba mẹ tới chung vui kỉ yếu!" }
+];
+/* ================================ */
+
+var WEEKDAYS = ["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+
+function parseDate(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function key(s){
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d")
+    .toLowerCase().trim().replace(/\s+/g, " ");
+}
+var LIST = {};
+GUESTS.forEach(function(g){ LIST[key(g.name)] = g; });
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function row(label, main, sub){
+  var wrap = el("div", "item");
+  wrap.appendChild(el("dt", null, label));
+  var dd = el("dd");
+  dd.appendChild(el("strong", null, main));
+  if (sub) dd.appendChild(el("span", null, sub));
+  wrap.appendChild(dd);
+  return wrap;
+}
+
+var h = document.getElementById("headline");
+h.appendChild(document.createTextNode("Thân mời bạn đến kỷ yếu của "));
+h.appendChild(el("mark", null, EVENT.host));
+document.getElementById("cls").textContent = EVENT.grade + " · " + EVENT.school;
+document.getElementById("foot").textContent = "Kỷ yếu " + EVENT.host + " · " + EVENT.grade + " · " + EVENT.school;
+
+var form = document.getElementById("nameForm");
+var input = document.getElementById("guestName");
+var err = document.getElementById("err");
+var viewHome = document.getElementById("viewHome");
+var viewCard = document.getElementById("viewCard");
+
+/* ===== Thêm vào lịch ===== */
+function hm(s){ var m = s.match(/(\d+)\s*h\s*(\d*)/i); return { h: +m[1], m: m[2] ? +m[2] : 0 }; }
+function z2(n){ return (n < 10 ? "0" : "") + n; }
+function localStamp(t){ var d = parseDate(EVENT.date), x = hm(t);
+  return d.getFullYear() + z2(d.getMonth()+1) + z2(d.getDate()) + "T" + z2(x.h) + z2(x.m) + "00"; }
+function utcStamp(t){ /* giờ Việt Nam (UTC+7) sang UTC */
+  var d = parseDate(EVENT.date), x = hm(t);
+  var u = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), x.h - 7, x.m, 0));
+  return u.getUTCFullYear() + z2(u.getUTCMonth()+1) + z2(u.getUTCDate()) + "T" + z2(u.getUTCHours()) + z2(u.getUTCMinutes()) + "00Z";
+}
+function calTitle(){ return "Kỷ yếu " + EVENT.host + " (" + EVENT.grade + " " + EVENT.school + ")"; }
+function calDesc(){ return "Thân mời bạn đến kỷ yếu của " + EVENT.host + ". Liên hệ: " + EVENT.phone; }
+function googleCalUrl(){
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE"
+    + "&text=" + encodeURIComponent(calTitle())
+    + "&dates=" + localStamp(EVENT.timeStart) + "/" + localStamp(EVENT.timeEnd)
+    + "&ctz=Asia%2FHo_Chi_Minh"
+    + "&location=" + encodeURIComponent(EVENT.venue + ", " + EVENT.address)
+    + "&details=" + encodeURIComponent(calDesc());
+}
+function buildIcs(){
+  var now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  var L = [
+    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Thiep moi ky yeu//VI","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+    "BEGIN:VEVENT","UID:kyyeu-" + EVENT.date + "@thiep-moi","DTSTAMP:" + now,
+    "DTSTART:" + utcStamp(EVENT.timeStart),"DTEND:" + utcStamp(EVENT.timeEnd),
+    "SUMMARY:" + calTitle(),"LOCATION:" + (EVENT.venue + ", " + EVENT.address).replace(/,/g, "\\,"),
+    "DESCRIPTION:" + calDesc().replace(/,/g, "\\,"),
+    "BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:Ngày mai là kỷ yếu của " + EVENT.host,"END:VALARM",
+    "BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:1 giờ nữa là đến kỷ yếu của " + EVENT.host,"END:VALARM",
+    "END:VEVENT","END:VCALENDAR"
+  ];
+  return L.join("\r\n");
+}
+
+function show(which){
+  viewHome.hidden = which !== "home";
+  viewCard.hidden = which !== "card";
+  document.body.classList.toggle("on-card", which === "card");
+  window.scrollTo(0, 0);
+  if (which === "card") startPetals(); else stopPetals();
+}
+
+/* ===== Cánh hoa rơi nhẹ ===== */
+var petalCanvas = document.getElementById("petals");
+var pctx = petalCanvas.getContext("2d");
+var petals = [], petalRaf = 0, pw = 0, ph = 0;
+var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var PETAL_COLORS = ["#ff9ec4", "#ffc2dc", "#ffffff", "#ff7fb0", "#ffd9e8"];
+
+function sizePetals(){
+  var dpr = window.devicePixelRatio || 1;
+  pw = window.innerWidth; ph = window.innerHeight;
+  petalCanvas.width = pw * dpr; petalCanvas.height = ph * dpr;
+  petalCanvas.style.width = pw + "px"; petalCanvas.style.height = ph + "px";
+  pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function newPetal(top){
+  return {
+    x: Math.random() * pw, y: top ? -20 : Math.random() * ph,
+    s: 6 + Math.random() * 8, vy: 0.35 + Math.random() * 0.6,
+    sway: 0.4 + Math.random() * 0.9, ph: Math.random() * 6.28,
+    rot: Math.random() * 6.28, vr: (Math.random() - .5) * 0.03,
+    c: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
+    a: 0.55 + Math.random() * 0.4
+  };
+}
+function drawPetal(p){
+  pctx.save();
+  pctx.translate(p.x, p.y); pctx.rotate(p.rot);
+  pctx.globalAlpha = p.a; pctx.fillStyle = p.c;
+  pctx.beginPath();
+  pctx.moveTo(0, -p.s);
+  pctx.bezierCurveTo(p.s * .9, -p.s * .6, p.s * .8, p.s * .6, 0, p.s);
+  pctx.bezierCurveTo(-p.s * .8, p.s * .6, -p.s * .9, -p.s * .6, 0, -p.s);
+  pctx.fill();
+  pctx.restore();
+}
+function tickPetals(){
+  pctx.clearRect(0, 0, pw, ph);
+  for (var i = 0; i < petals.length; i++) {
+    var p = petals[i];
+    p.ph += 0.015; p.y += p.vy; p.x += Math.sin(p.ph) * p.sway; p.rot += p.vr;
+    if (p.y > ph + 20 || p.x < -30 || p.x > pw + 30) petals[i] = newPetal(true);
+    drawPetal(petals[i]);
+  }
+  petalRaf = requestAnimationFrame(tickPetals);
+}
+function startPetals(){
+  stopPetals();
+  sizePetals();
+  petals = [];
+  var n = Math.max(14, Math.min(34, Math.round(pw / 36)));
+  for (var i = 0; i < n; i++) petals.push(newPetal(false));
+  if (reduceMotion) { pctx.clearRect(0, 0, pw, ph); petals.forEach(drawPetal); return; }
+  petalRaf = requestAnimationFrame(tickPetals);
+}
+function stopPetals(){
+  if (petalRaf) cancelAnimationFrame(petalRaf);
+  petalRaf = 0;
+  pctx.clearRect(0, 0, pw, ph);
+}
+window.addEventListener("resize", function(){ if (petalRaf || petals.length) { if (!viewCard.hidden) startPetals(); } });
+
+function render(guest){
+  var d = parseDate(EVENT.date);
+  var dateText = WEEKDAYS[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth()+1) + "/" + d.getFullYear();
+  var today = new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  var diff = Math.round((d - today) / 86400000);
+  var countText = diff > 1 ? "Còn " + diff + " ngày nữa là đến kỷ yếu."
+    : diff === 1 ? "Kỷ yếu diễn ra vào ngày mai."
+    : diff === 0 ? "Kỷ yếu diễn ra hôm nay."
+    : "Kỷ yếu đã diễn ra. Cảm ơn bạn đã đồng hành cùng mình.";
+
+  viewCard.textContent = "";
+
+  var head = el("div", "card-head");
+  head.appendChild(el("p", "eyebrow", "Thư mời kỷ yếu · " + EVENT.host));
+  var back = el("button", "ghost back", "← Nhập tên khác");
+  back.type = "button";
+  back.addEventListener("click", function(){
+    input.value = ""; err.textContent = "";
+    show("home");
+    input.focus();
+  });
+  head.appendChild(back);
+  viewCard.appendChild(head);
+
+  var t = el("article", "ticket");
+  var top = el("div", "ticket-top");
+  top.appendChild(el("h2", "guest", "Thân gửi " + (guest.greet || guest.name) + ","));
+  top.appendChild(el("p", "chung", guest.invite || "Đến chung vui kỷ yếu với mình nhé!"));
+  top.appendChild(el("div", "msg-gap"));
+  top.appendChild(el("p", "msg", guest.msg || ""));
+  t.appendChild(top);
+  t.appendChild(el("div", "perf"));
+
+  var dl = el("dl", "details");
+  dl.appendChild(row("Tốt nghiệp", EVENT.host, EVENT.grade + " · " + EVENT.school));
+  dl.appendChild(row("Ngày", dateText));
+  dl.appendChild(row("Giờ", EVENT.timeStart + " – " + EVENT.timeEnd));
+  dl.appendChild(row("Địa điểm", EVENT.venue, EVENT.address));
+  dl.appendChild(row("Liên hệ", EVENT.phone, "Gọi hoặc nhắn khi bạn cần hỏi thêm"));
+  t.appendChild(dl);
+
+  t.appendChild(el("div", "count", countText));
+
+  var calBtn = el("button", "primary cal-btn");
+  calBtn.type = "button";
+  calBtn.setAttribute("aria-expanded", "false");
+  calBtn.innerHTML = '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10l11-5.5L24 10l-11 5.5z"/><path d="M7 12.5v4.5c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5"/><path d="M24 10v6"/><circle cx="24" cy="18" r="1.3" fill="currentColor"/><path d="M13 10l.01 0" stroke-width="3"/></svg><span>Thêm vào lịch</span>';
+  var calPanel = el("div", "cal-panel");
+  calPanel.hidden = true;
+  calPanel.appendChild(el("p", "cal-hint", "Lưu ngày kỷ yếu vào lịch để máy nhắc bạn nhé."));
+  var gLink = el("a", "cal-opt", "Google Lịch");
+  gLink.href = googleCalUrl(); gLink.target = "_blank"; gLink.rel = "noopener noreferrer";
+  calPanel.appendChild(gLink);
+  calBtn.addEventListener("click", function(){
+    calPanel.hidden = !calPanel.hidden;
+    calBtn.setAttribute("aria-expanded", String(!calPanel.hidden));
+  });
+
+  var act = el("div", "actions");
+  act.appendChild(calBtn);
+  var map = el("a", null, "Xem bản đồ");
+  map.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(EVENT.venue + ", " + EVENT.address);
+  map.target = "_blank"; map.rel = "noopener noreferrer";
+  act.appendChild(map);
+
+  var copy = el("button", "ghost", "Sao chép địa chỉ");
+  copy.type = "button";
+  copy.addEventListener("click", function(){
+    var txt = EVENT.venue + ", " + EVENT.address;
+    var done = function(){ copy.textContent = "Đã sao chép"; setTimeout(function(){ copy.textContent = "Sao chép địa chỉ"; }, 1800); };
+    try {
+      navigator.clipboard.writeText(txt).then(done, function(){ copy.textContent = txt; });
+    } catch (e) { copy.textContent = txt; }
+  });
+  act.appendChild(copy);
+  t.appendChild(act);
+  t.appendChild(calPanel);
+
+  viewCard.appendChild(t);
+  show("card");
+}
+
+form.addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var raw = input.value.trim().replace(/\s+/g, " ");
+  if (raw.length < 2) {
+    err.textContent = "Bạn hãy nhập họ và tên của mình để mở thiệp.";
+    input.focus();
+    return;
+  }
+  var guest = LIST[key(raw)];
+  if (!guest) {
+    err.textContent = "Tên này chưa có trong danh sách khách mời. Bạn kiểm tra lại họ và tên đầy đủ nhé.";
+    input.focus();
+    return;
+  }
+  err.textContent = "";
+  render(guest);
+});
+input.addEventListener("input", function(){ if (err.textContent) err.textContent = ""; });
+</script>
+</body>
+</html>
